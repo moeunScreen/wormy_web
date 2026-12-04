@@ -17,6 +17,13 @@
   const overlayMessage = document.getElementById("overlayMessage");
   const startBtn = document.getElementById("startBtn");
 
+  const SUPABASE_URL = "https://pmtzaserwnrhcejtweqb.supabase.co/rest/v1/"
+  const SUPABASE_KEY = "sb_publishable_kCnJQisB20Jr_MPbVmiv5w_eQ86CeBK"
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
   const COLORS = {
     black: "#000000",
     red: "#ff0000",
@@ -39,6 +46,22 @@
   let lastStep = 0;
   let animationId = null;
   let queuedDirection = null;
+  
+  // 익명 로그인
+async function login() {
+    const { data, error } =
+        await supabaseClient.auth.signInAnonymously();
+
+    if (error) {
+        console.error("로그인 실패:", error.message);
+        return;
+    }
+
+    console.log("로그인 성공!");
+    console.log("플레이어 ID:", data.user.id);
+}
+
+login();
 
   function randomLocation() {
     return {
