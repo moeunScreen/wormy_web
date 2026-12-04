@@ -17,8 +17,8 @@
   const overlayMessage = document.getElementById("overlayMessage");
   const startBtn = document.getElementById("startBtn");
 
-  const SUPABASE_URL = "https://pmtzaserwnrhcejtweqb.supabase.co/rest/v1/"
-  const SUPABASE_KEY = "sb_publishable_kCnJQisB20Jr_MPbVmiv5w_eQ86CeBK"
+  const SUPABASE_URL = "https://pmtzaserwnrhcejtweqb.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_kCnJQisB20Jr_MPbVmiv5w_eQ86CeBK";
   const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
@@ -46,22 +46,104 @@
   let lastStep = 0;
   let animationId = null;
   let queuedDirection = null;
-  
-  // 익명 로그인
-async function login() {
-    const { data, error } =
-        await supabaseClient.auth.signInAnonymously();
+ async function login(nickname = null) {
 
-    if (error) {
-        console.error("로그인 실패:", error.message);
+    let { data: { session } } =
+        await supabaseClient.auth.getSession();
+
+    if (!session) {
+        const { data, error } =
+            await supabaseClient.auth.signInAnonymously();
+
+        if (error) {
+            alert("로그인 실패: " + error.message);
+            return;
+        }
+
+        session = data.session;
+    }
+
+    const user = session.user;
+
+    console.log("로그인 성공:", user.id);
+
+    // 기존 플레이어 정보 조회
+    const { data: player, error: selectError } =
+        await supabaseClient
+            .from("players")
+            .select("nickname")
+            .eq("id", user.id)
+            .maybeSingle();
+
+    if (selectError) {
+        alert("플레이어 조회 실패: " + selectError.message);
         return;
     }
 
-    console.log("로그인 성공!");
-    console.log("플레이어 ID:", data.user.id);
-}
+    if (player) {
+        // 기존 사용자라면 저장된 닉네임 사용
+        console.log("기존 닉네임:", player.nickname);
+        alert(`${player.nickname}님 환영합니다!`);
 
-login();
+    } else if (nickname) {
+          // 신규 UUID → 닉네임 등록
+          const cleanNickname = nickname.trim();
+
+          const { data: newPlayer, error: insertError } =
+              await supabaseClient
+                  .from("players")
+                  .insert({
+                      id: user.id,
+                      nickname: cleanNickname
+                  })
+                  .select()
+                  .single();
+
+          if (insertError) {
+              alert("닉네임 등록 실패: " + insertError.message);
+              return;
+          }
+
+          console.log("신규 사용자:", newPlayer.nickname);
+          alert(`${newPlayer.nickname}님 환영합니다!`);
+        }else {
+        alert("게스트로 시작합니다!");
+    }
+
+    document.getElementById("userMenu").style.display = "none";
+    document.querySelector(".game-layout").style.display = "block";
+
+    startGame();
+}
+async function saveScore(score) {
+    const { data, error } =
+        await supabaseClient.functions.invoke(
+            "save-score",
+            {
+                body: { score }
+            }
+        );
+
+    if (error) {
+        console.error("점수 저장 실패:", error);
+        if (error.context) {
+                console.error(
+                    "서버 응답:",
+                    await error.context.clone().text()
+                );
+        }
+         return;
+      }
+
+        console.log("서버 응답 데이터:", data);
+
+        if (!data?.success) {
+        console.error("점수 저장 실패:", data);
+        return;
+    }
+
+    console.log("점수 저장 성공:", data);
+}
 
   function randomLocation() {
     return {
@@ -149,6 +231,7 @@ login();
     running = false;
     gameOver = true;
     showOverlay("Game Over", `사과 ${score}개를 먹었어요.`, "다시 시작");
+    saveScore(score);
   }
 
   function showOverlay(title, message, buttonText) {
@@ -223,6 +306,7 @@ login();
   }
 
   function handleKey(event) {
+    if (!event || typeof event.key !== "string") return;
     const key = event.key.toLowerCase();
     const map = {
       arrowup: "up", w: "up",
@@ -252,9 +336,27 @@ login();
   }
 
   document.addEventListener("keydown", handleKey);
-
   startBtn.addEventListener("click", startGame);
   document.getElementById("restartBtn").addEventListener("click", startGame);
+
+  document.getElementById("nicknameStartBtn")
+    .addEventListener("click", () => {
+        const nickname = document
+            .getElementById("nicknameInput")
+            .value.trim();
+
+        if (!nickname) {
+            alert("닉네임을 입력해 주세요.");
+            return;
+        }
+
+        login(nickname);
+    });
+
+  document.getElementById("guestStartBtn")
+      .addEventListener("click", () => {
+          login();
+      });
 
   document.querySelectorAll("[data-dir]").forEach(button => {
     button.addEventListener("pointerdown", event => {

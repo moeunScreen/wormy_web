@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wormy</title>
   <link rel="stylesheet" href="style.css">
-  <script src="https://pmtzaserwnrhcejtweqb.supabase.co/rest/v1/"></script>
+ <!-- <script src="https://pmtzaserwnrhcejtweqb.supabase.co/rest/v1/"></script> -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="game.js" defer></script>
 </head>
 <body>
@@ -17,6 +18,24 @@
       </div>
       <button id="restartBtn" type="button">새 게임</button>
     </header>
+    <div id="userMenu">
+    <h2>WORMY</h2>
+
+    <input
+        type="text"
+        id="nicknameInput"
+        placeholder="닉네임 입력 (최대 12자)"
+        maxlength="12"
+    >
+
+    <button id="nicknameStartBtn">
+        닉네임으로 시작
+    </button>
+
+    <button id="guestStartBtn">
+        게스트로 시작
+    </button>
+    </div>
 
     <section class="game-layout">
       <div class="game-panel">

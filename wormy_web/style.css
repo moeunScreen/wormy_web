@@ -54,6 +54,44 @@ h1 span { color: #54d56e; }
   padding: 16px; border: 1px solid #273b2c; border-radius: 11px;
   background: rgba(23,35,26,.9);
 }
+#userMenu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    min-height: 80vh;
+}
+
+/* 처음에는 게임 화면 숨기기 */
+.game-layout {
+    display: none;
+}
+
+#userMenu input {
+    display: block;
+    margin: 15px auto;
+    padding: 12px;
+    width: 220px;
+    border-radius: 8px;
+    border: 1px solid #aaa;
+}
+
+#userMenu button {
+    display: block;
+    margin: 10px auto;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #4caf50;
+    color: white;
+    font-size: 16px;
+}
+
+#userMenu button:hover {
+    background: #388e3c;
+}
 .info-card h2 { margin: 13px 0 8px; font-size: 17px; line-height: 1.5; }
 .info-card p { margin: 9px 0 0; color: #9eb1a0; font-size: 12px; line-height: 1.65; }
 .key-row { display: flex; gap: 5px; margin-top: 15px; }
