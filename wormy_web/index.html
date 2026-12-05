@@ -8,6 +8,7 @@
  <!-- <script src="https://pmtzaserwnrhcejtweqb.supabase.co/rest/v1/"></script> -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="game.js" defer></script>
+  <script src="ranking.js" defer></script>
 </head>
 <body>
   <main class="app">
@@ -18,27 +19,34 @@
       </div>
       <button id="restartBtn" type="button">새 게임</button>
     </header>
-    <div id="userMenu">
-    <h2>WORMY</h2>
+      <div id="userMenu">
+        <h2>WORMY</h2>
+          
+        <div id="startRanking"></div>
 
-    <input
-        type="text"
-        id="nicknameInput"
-        placeholder="닉네임 입력 (최대 12자)"
-        maxlength="12"
-    >
+        <input
+            type="text"
+            id="nicknameInput"
+            placeholder="닉네임 입력 (최대 12자)"
+            maxlength="12"
+        >
 
-    <button id="nicknameStartBtn">
-        닉네임으로 시작
-    </button>
+        <button id="nicknameStartBtn">
+            닉네임으로 시작
+        </button>
 
-    <button id="guestStartBtn">
-        게스트로 시작
-    </button>
+        <button id="guestStartBtn">
+            게스트로 시작
+        </button>
     </div>
 
     <section class="game-layout">
       <div class="game-panel">
+      <section class="info-card">
+      <span class="label">HOW TO PLAY</span>
+      <h2>사과를 먹고<br>길게 자라나라!</h2>
+      <p>벽이나 자기 몸에 부딪히면 게임이 끝나요.</p>
+    </section>
         <div class="hud">
           <span>APPLE HUNT</span>
           <strong>SCORE <b id="score">0</b></strong>
@@ -53,23 +61,23 @@
               <button id="startBtn" type="button">게임 시작</button>
             </div>
           </div>
+           <div id="gameOverScreen" style="display:none;">
+                <h2>GAME OVER</h2>
+
+                <div id="finalScore">0점</div>
+                <div id="bestScore">최고 점수: 0점</div>
+                <div id="ranking"></div>
+
+                <button id="gameOverRestartBtn">다시 시작</button>
+              </div>
         </div>
       </div>
 
       <aside class="side">
-        <section class="info-card">
-          <span class="label">HOW TO PLAY</span>
-          <h2>사과를 먹고<br>길게 자라나라!</h2>
-          <p>벽이나 자기 몸에 부딪히면 게임이 끝나요.</p>
-        </section>
         <section class="info-card controls">
           <span class="label">KEYBOARD</span>
           <div class="key-row"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
-          <p>방향키 또는 WASD</p>
-        </section>
-        <section class="info-card">
-          <span class="label">MOBILE</span>
-          <p>아래 방향 버튼으로 뱀을 움직일 수 있어요.</p>
+          <p>p 버튼을 누르면 잠시 멈출수 있어요</p>
         </section>
       </aside>
     </section>

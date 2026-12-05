@@ -16,10 +16,11 @@
   const overlayTitle = document.getElementById("overlayTitle");
   const overlayMessage = document.getElementById("overlayMessage");
   const startBtn = document.getElementById("startBtn");
+  const restartbtn = document.getElementById("restartBtn");
 
   const SUPABASE_URL = "https://pmtzaserwnrhcejtweqb.supabase.co";
   const SUPABASE_KEY = "sb_publishable_kCnJQisB20Jr_MPbVmiv5w_eQ86CeBK";
-  const supabaseClient = window.supabase.createClient(
+  window.supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
@@ -46,6 +47,7 @@
   let lastStep = 0;
   let animationId = null;
   let queuedDirection = null;
+  let currentUserId = null;
  async function login(nickname = null) {
 
     let { data: { session } } =
@@ -64,49 +66,36 @@
     }
 
     const user = session.user;
+    currentUserId = user.id;
 
     console.log("로그인 성공:", user.id);
 
-    // 기존 플레이어 정보 조회
-    const { data: player, error: selectError } =
-        await supabaseClient
-            .from("players")
-            .select("nickname")
-            .eq("id", user.id)
-            .maybeSingle();
+    const cleanNickname = nickname?.trim();
 
-    if (selectError) {
-        alert("플레이어 조회 실패: " + selectError.message);
-        return;
-    }
+    // 닉네임이 있으면 등록 또는 갱신
+    if (cleanNickname) {
 
-    if (player) {
-        // 기존 사용자라면 저장된 닉네임 사용
-        console.log("기존 닉네임:", player.nickname);
+        const { data: player, error } =
+            await supabaseClient
+                .from("players")
+                .upsert({
+                    id: user.id,
+                    nickname: cleanNickname
+                }, {
+                    onConflict: "id"
+                })
+                .select()
+                .single();
+
+        if (error) {
+            alert("닉네임 등록 실패: " + error.message);
+            return;
+        }
+
+        console.log("플레이어 등록:", player.nickname);
         alert(`${player.nickname}님 환영합니다!`);
 
-    } else if (nickname) {
-          // 신규 UUID → 닉네임 등록
-          const cleanNickname = nickname.trim();
-
-          const { data: newPlayer, error: insertError } =
-              await supabaseClient
-                  .from("players")
-                  .insert({
-                      id: user.id,
-                      nickname: cleanNickname
-                  })
-                  .select()
-                  .single();
-
-          if (insertError) {
-              alert("닉네임 등록 실패: " + insertError.message);
-              return;
-          }
-
-          console.log("신규 사용자:", newPlayer.nickname);
-          alert(`${newPlayer.nickname}님 환영합니다!`);
-        }else {
+    } else {
         alert("게스트로 시작합니다!");
     }
 
@@ -181,6 +170,7 @@ async function saveScore(score) {
 
     if (animationId !== null) cancelAnimationFrame(animationId);
     animationId = requestAnimationFrame(loop);
+    console.log("게임 시작 함수 실행")
     draw();
   }
 
@@ -227,17 +217,78 @@ async function saveScore(score) {
     }
   }
 
-  function endGame() {
+  // 게임오버
+  async function endGame() {
     running = false;
     gameOver = true;
-    showOverlay("Game Over", `사과 ${score}개를 먹었어요.`, "다시 시작");
-    saveScore(score);
+
+     // 기존 오버레이 숨기기
+    const overlay = document.getElementById("overlay");
+    if (overlay) {
+        overlay.style.display = "none";
+    }
+
+    // 기존 재시작 버튼 숨기기
+    restartbtn.style.display = "none";
+
+    // 점수 저장
+    await saveScore(score);
+
+    // 새 게임 오버 화면 표시
+    console.log("showGameOver 실행!", score);
+    console.log("화면 요소:", document.getElementById("gameOverScreen"));
+    await showGameOver(score);
   }
+
+  //게임오버화면
+  async function showGameOver(finalScore) {
+    const screen = document.getElementById("gameOverScreen");
+    screen.style.display = "grid";
+     screen.style.visibility = "visible";
+    screen.style.opacity = "1";
+    screen.style.position = "absolute";
+    screen.style.zIndex = "9999";
+
+      // 이번 판 점수
+    document.getElementById("finalScore").textContent =
+        `${finalScore}점`;
+
+      // 전체 랭킹 조회
+    const { data: rankings, error } = await supabaseClient
+        .from("rankings")
+        .select("player_id, best_score")
+        .order("best_score", { ascending: false });
+
+    if (error) {
+        console.error("랭킹 조회 실패:", error);
+        return;
+    }
+
+    // 내 랭킹 찾기
+    const myIndex = rankings.findIndex(
+        player => player.player_id === currentUserId
+    );
+
+    const myScore = myIndex >= 0
+        ? rankings[myIndex].best_score
+        : 0;
+
+    const myPosition = myIndex >= 0
+        ? myIndex + 1
+        : "-";
+
+    document.getElementById("bestScore").textContent =
+        `최고 점수: ${myScore}점 / 순위: ${myPosition}위`;
+
+    await loadRanking("ranking");
+}
 
   function showOverlay(title, message, buttonText) {
     overlayTitle.textContent = title;
     overlayMessage.textContent = message;
     startBtn.textContent = buttonText;
+
+    overlay.style.display = "grid";
     overlay.classList.remove("hidden");
   }
 
@@ -305,6 +356,7 @@ async function saveScore(score) {
     if (running) animationId = requestAnimationFrame(loop);
   }
 
+  let paused = false;
   function handleKey(event) {
     if (!event || typeof event.key !== "string") return;
     const key = event.key.toLowerCase();
@@ -316,28 +368,33 @@ async function saveScore(score) {
     };
     if (map[key]) {
       event.preventDefault();
-      if (!running && !gameOver) startGame();
-      else setDirection(map[key]);
-    } else if (key === "enter" || key === " ") {
-      if (!running) startGame();
-    } else if (key === "escape") {
-      if (running) {
+      if (!running && !gameOver && !paused) startGame();
+      else if(running) setDirection(map[key]);
+    } else if (key === "p") {
+        if (running) {
         running = false;
-        showOverlay("Paused", "게임이 일시정지됐어요.", "계속하기");
-        startBtn.onclick = () => {
-          running = true;
-          lastStep = 0;
+        paused = true;
+        showOverlay("Paused", "게임이 일시정지됐어요.\np키로 계속하기", "계속하기");
+      } else if(paused){
+        paused = false;
+        running = true;
+        lastStep = 0;
+           overlay.style.display = "none";
           overlay.classList.add("hidden");
-          animationId = requestAnimationFrame(loop);
-          startBtn.onclick = null;
-        };
+        animationId = requestAnimationFrame(loop);
       }
-    }
+        }
   }
 
   document.addEventListener("keydown", handleKey);
   startBtn.addEventListener("click", startGame);
   document.getElementById("restartBtn").addEventListener("click", startGame);
+  document.getElementById("gameOverRestartBtn").onclick = () => {
+    document.getElementById("gameOverScreen").style.display = "none";
+
+    // 기존 새 게임 버튼의 이벤트 재사용
+    restartbtn.click();
+};
 
   document.getElementById("nicknameStartBtn")
     .addEventListener("click", () => {
