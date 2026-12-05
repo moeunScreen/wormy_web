@@ -31,7 +31,7 @@ const  loadRanking= async (targetId) =>{
         }).join('');
 
         container.innerHTML = `
-        <h3 class="ranking-title">🏆 WORMY RANKING</h3>
+        <h3 class="ranking-title">🏆&nbsp;&nbsp;&nbsp;&nbsp;순위표</h3>
 
         <table class="ranking-table">
             <thead>

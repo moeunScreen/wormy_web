@@ -18,12 +18,19 @@ body {
 
 button { font: inherit; cursor: pointer; }
 
+/* 전체 레이아웃 */
 .app { width: min(100% - 36px, 900px); margin: 0 auto; padding: 30px 0 22px; }
 
-.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
-.eyebrow, .label { margin: 0; color: #7e9a83; font-size: 10px; font-weight: 800; letter-spacing: .2em; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 35px; }
+.eyebrow, .label { margin: 0; color: #7e9a83; font-size: 16px; font-weight: 800; letter-spacing: .2em; }
+.label + p {
+  font-size: 19px;
+}
 h1 { margin: 4px 0 0; font-size: clamp(34px, 6vw, 48px); letter-spacing: -.06em; }
 h1 span { color: #54d56e; }
+
+/* 버튼 */
+
 #restartBtn, #startBtn {
   display : none;
   border: 0; border-radius: 9px; padding: 11px 16px;
@@ -62,19 +69,214 @@ h1 span { color: #54d56e; }
     transform: translateY(3px);
     box-shadow: 0 2px 0 #147536;
 }
+/* 게임 레이아웃 */
+
+.game-layout { display: none; 
+  grid-template-columns: 640px 240px;
+   gap: 18px; justify-content: minmax(0, 640px);
+    width: 100%;
+   align-items: start;
+    margin: 0 auto; 
+   justify-content: center;}
+.game-panel {
+    width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.game-panel .info-card,
+.game-panel .hud {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.board-wrap {
+  width: 640px;
+  box-sizing: border-box;
+}
+/* 점수판 */
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 15px;
+  border: 1px solid #273b2c;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: #17231a;
+  color: #85a58b;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.hud strong {
+  color: #d8e8d8;
+  letter-spacing: .08em;
+  margin-left: -10px;
+}
+
+.hud b {
+  margin-left: 8px;
+  color: #5de078;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+/* 게임 보드 */
+
+
+/* 게임 보드 */
+.board-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 4 / 3;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #2b4932;
+  border-radius: 0 0 12px 12px;
+  background: #000;
+  box-shadow: 0 18px 50px rgba(0,0,0,.3);
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 시작 화면 */
+.overlay {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  z-index: 20;
+  padding: 20px; background: rgba(0,0,0,.72); text-align: center;
+}
+.overlay.hidden { display: none; }
+.overlay-card {
+  width: min(100%, 340px); padding: 28px 22px; border: 1px solid #365a3d;
+  border-radius: 15px; background: rgba(15,28,18,.96);
+}
+.overlay-card h2 { margin: 7px 0; color: #63e17b; font-size: clamp(34px, 7vw, 58px); }
+.overlay-card p:not(.eyebrow) { color: #a9bbaa; font-size: 13px; line-height: 1.6; }
+.overlay-card button { margin-top: 9px; }
+#overlayMessage {
+   white-space: pre-line;
+  text-align: left;
+  width: fit-content;
+  margin: 0 auto;
+
+}
+
+
+/* 게임 오버 전체 화면 */
+#gameOverScreen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  padding: 24px 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(10, 20, 14, 0.97);
+  color: white;
+  text-align: center;
+}
+
+#gameOverScreen h2 {
+  margin: 5px 5px;
+  color: #F06575;
+  font-size: 32px;
+  font-weight: 900;
+}
+
+#finalScore {
+  margin: 15px 0;
+  color: #F06575;
+  font-size: 48px;
+  font-weight: 900;
+}
+
+#bestScore {
+  margin-bottom: 20px;
+  color: #b9d5e8;
+  font-size: 16px;
+}
+
+#gameOverScreen #ranking {
+  width: min(100%, 400px);
+  margin: 15px auto;
+  padding: 0;
+}
+
+#gameOverRestartBtn {
+  display: block;
+  width: 180px;
+  margin: 20px auto 0;
+  padding: 12px 0;
+
+  border: none;
+  border-radius: 9px;
+  background: #1e9d48;
+  color: white;
+
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 5px 0 #147536;
+  transition: .15s;
+}
+
+#gameOverRestartBtn:hover {
+  background: #25b957;
+  transform: translateY(-2px);
+}
+
+#gameOverRestartBtn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #147536;
+}
+#homeBtn {
+  display: block;
+  width: 180px;
+  margin: 15px auto 0;
+  padding: 12px 0;
+
+  border: none;
+  border-radius: 9px;
+  background: #4baf75;
+  color: white;
+
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow: 0 5px 0 #328653;
+  transition: .15s;
+}
+
+#homeBtn:hover {
+  background: #5bc985;
+  transform: translateY(-2px);
+}
+
+#homeBtn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #328653;
+}
 /* 랭킹 */
 #startRanking {
   width: 320px;
   max-width: 100%;
   margin: 20px auto;
-}
-
-.ranking-title {
-  text-align: center;
-  font-size: 20px;
-  font-weight: 900;
-  margin-bottom: 12px;
-  color: #333;
 }
 
 #ranking {
@@ -137,29 +339,44 @@ h1 span { color: #54d56e; }
   background: #f0f8f1;
 }
 
-.game-layout { display: grid; grid-template-columns: minmax(0, 640px) 210px; gap: 18px; align-items: stretch; }
-.game-panel { min-width: 0; }
-.hud {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 11px 15px; border: 1px solid #273b2c; border-bottom: 0;
-  border-radius: 12px 12px 0 0; background: #17231a;
-  color: #85a58b; font-size: 10px; font-weight: 800; letter-spacing: .16em;
-}
-.hud strong { color: #d8e8d8; letter-spacing: .08em; }
-.hud b { margin-left: 8px; color: #5de078; font-size: 18px; font-variant-numeric: tabular-nums; }
+/* 사이드 정보 */
 
-.board-wrap {
-  position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden;
-  border: 1px solid #2b4932; border-radius: 0 0 12px 12px;
-  background: #000; box-shadow: 0 18px 50px rgba(0,0,0,.3);
+.side { width: 240px;
+    display: flex;
+    flex-direction: column; }
+ .side .controls {
+    width: 100%;
+    box-sizing: border-box;
 }
-#gameCanvas { display: block; width: 100%; height: 100%; }
-
-.side { display: grid; grid-template-rows: 1.2fr 1fr 1fr; gap: 10px; }
 .info-card {
   padding: 16px; border: 1px solid #273b2c; border-radius: 11px;
   background: rgba(23,35,26,.9);
 }
+.info-card h2 {
+  margin: 13px 0 8px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.info-card p {
+  margin: 9px 0 0;
+  color: #9eb1a0;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.label + p {
+  font-size: 17px;
+}
+
+.key-row { display: flex; gap: 5px; margin-top: 15px; }
+kbd {
+  min-width: 28px; padding: 5px; border: 1px solid #47634c; border-radius: 5px;
+  background: #101a13; color: #e8f5e9; text-align: center; font-size: 13px;
+}
+
+
+/* 닉네임메뉴 */
 #userMenu {
     display: flex;
     flex-direction: column;
@@ -167,11 +384,6 @@ h1 span { color: #54d56e; }
     justify-content: center;
     gap: 15px;
     min-height: 80vh;
-}
-
-/* 처음에는 게임 화면 숨기기 */
-.game-layout {
-    display: none;
 }
 
 #userMenu input {
@@ -182,6 +394,16 @@ h1 span { color: #54d56e; }
     border-radius: 8px;
     border: 1px solid #aaa;
 }
+
+#nicknameStartBtn,
+#guestStartBtn {
+    display: block;
+    margin: 15px auto;
+    padding: 12px;
+    width: 220px;
+    box-sizing: border-box;
+}
+
 
 #userMenu button {
     display: block;
@@ -194,168 +416,11 @@ h1 span { color: #54d56e; }
     color: white;
     font-size: 16px;
 }
-.board-wrap {
-    position: relative;
-}
-
-
-/* 게임 오버 화면 */
-.board-wrap {
-    position: relative;
-}
-
-#gameOverScreen {
-    display: none;
-    position: absolute !important;
-    inset: 0;
-    z-index: 9999;
-
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-
-    padding: 25px;
-    overflow-y: auto;
-
-    background: rgba(20, 30, 38, 0.95);
-    color: white;
-    border-radius: 12px;
-    text-align: center;
-
-    display: none;
-    align-content: center;
-}
-
-#gameOverScreen h2 {
-    margin: 0 0 15px;
-    font-size: 30px;
-    color: #ff6464;
-    font-weight: 900;
-}
-
-#finalScore {
-    margin: 15px 0;
-    font-size: 48px;
-    font-weight: 900;
-    color: #ffd45c;
-}
-
-#bestScore {
-    margin-bottom: 20px;
-    font-size: 16px;
-    color: #b9d5e8;
-}
-
-#gameOverScreen #ranking {
-    margin-top: 20px;
-    text-align: left;
-}
-
-#gameOverScreen #restartBtn {
-    display: inline-block;
-    margin-top: 25px;
-    padding: 12px 25px;
-    border: none;
-    border-radius: 10px;
-    background: #1e9d48;
-    color: white;
-    font-size: 16px;
-    font-weight: 800;
-    cursor: pointer;
-}
-
-#gameOverScreen #restartBtn:hover {
-    background: #27bd59;
-    transform: translateY(-2px);
-}
-
-@keyframes gameOverAppear {
-    from {
-        opacity: 0;
-        transform: translateY(15px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-#finalScore {
-    font-size: 48px;
-    font-weight: 900;
-    color: #ffd45c;
-    margin: 15px 0;
-}
-
-#bestScore {
-    font-size: 16px;
-    color: #b9d5e8;
-    margin-bottom: 20px;
-}
-
-#ranking {
-    margin-top: 20px;
-    text-align: left;
-}
-
-#restartBtn {
-    margin-top: 25px;
-    padding: 12px 25px;
-    border: none;
-    border-radius: 10px;
-    background: #1e9d48;
-    color: white;
-    font-size: 16px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-#restartBtn:hover {
-    background: #27bd59;
-    transform: translateY(-2px);
-}
-
-@keyframes gameOverAppear {
-    from {
-        opacity: 0;
-        transform: translateY(15px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
 #userMenu button:hover {
-    background: #388e3c;
+  background: #388e3c;
 }
-.info-card h2 { margin: 13px 0 8px; font-size: 17px; line-height: 1.5; }
-.info-card p { margin: 9px 0 0; color: #9eb1a0; font-size: 12px; line-height: 1.65; }
-.key-row { display: flex; gap: 5px; margin-top: 15px; }
-kbd {
-  min-width: 28px; padding: 5px; border: 1px solid #47634c; border-radius: 5px;
-  background: #101a13; color: #e8f5e9; text-align: center; font-size: 13px;
-}
-#overlayMessage {
-   white-space: pre-line;
-  text-align: left;
-  width: fit-content;
-  margin: 0 auto;
 
-}
-.overlay {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  padding: 20px; background: rgba(0,0,0,.72); text-align: center;
-}
-.overlay.hidden { display: none; }
-.overlay-card {
-  width: min(100%, 340px); padding: 28px 22px; border: 1px solid #365a3d;
-  border-radius: 15px; background: rgba(15,28,18,.96);
-}
-.overlay-card h2 { margin: 7px 0; color: #63e17b; font-size: clamp(34px, 7vw, 58px); }
-.overlay-card p:not(.eyebrow) { color: #a9bbaa; font-size: 13px; line-height: 1.6; }
-.overlay-card button { margin-top: 9px; }
-
+/* 모바일 조작 */
 .mobile-controls { display: none; margin: 16px auto 0; width: 190px; }
 .mobile-controls button {
   width: 56px; height: 48px; border: 1px solid #3b5d41; border-radius: 9px;
@@ -364,28 +429,102 @@ kbd {
 }
 .mobile-controls .up { display: block; margin: 0 auto 6px; }
 .mobile-controls .middle { display: flex; justify-content: space-between; gap: 6px; }
-footer { margin-top: 22px; color: #607765; text-align: center; font-size: 11px; }
+
+/* 푸터 */
+footer { margin-top: 20px;   padding-bottom: 10px; color: #607765; text-align: center; font-size: 11px; }
+
+
+
+
 
 /* PC */
 @media (min-width: 761px) {
-  .mobile-controls {
+  .side {
     display: none;
+  }
+
+  .game-layout {
+    grid-template-columns: 640px;
   }
 }
 
 /* 모바일 */
 @media (max-width: 760px) {
-  .app { width: min(100% - 22px, 640px); padding-top: 18px; }
-  .game-layout { grid-template-columns: 1fr; }
-  .side { grid-template-columns: repeat(3, 1fr); grid-template-rows: auto; }
-  .info-card { padding: 12px; }
-  .info-card h2 { font-size: 14px; }
-  .info-card p { font-size: 11px; }
-  .mobile-controls { display: block; }
-  .controls { display: none; }
+  .app {
+    width: min(100% - 22px, 640px);
+     min-height: 100vh;
+  padding-top: 18px;
+  padding-bottom: 18px;
+  display: flex;
+    flex-direction: column;
+  }
+
+  .game-layout {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .game-panel {
+    width: 100%;
+  }
+
+  .board-wrap {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .side {
+    width: 100%;
+  }
+
+  .info-card {
+    padding: 12px;
+  }
+
+  .info-card h2 {
+    font-size: 14px;
+  }
+
+  .info-card p {
+    font-size: 11px;
+  }
+
+  .mobile-controls {
+    display: block;
+  }
+
+  .controls {
+    display: none;
+  }
+
+  #ranking {
+    padding: 0 10px;
+  }
 }
 
 @media (max-width: 480px) {
-  .side { grid-template-columns: 1fr 1fr; }
-  .side .info-card:first-child { grid-column: 1 / -1; }
+  .side {
+    display: flex;
+  }
+
+  .hud {
+    font-size: 16px;
+  }
+
+  .hud b {
+    font-size: 20px;
+  }
+
+  #finalScore {
+    font-size: 38px;
+  }
+
+  #gameOverScreen {
+    padding: 12px;
+  }
+
+  #gameOverScreen h2 {
+    font-size: 24px;
+  }
 }

@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wormy</title>
   <link rel="stylesheet" href="style.css">
- <!-- <script src="https://pmtzaserwnrhcejtweqb.supabase.co/rest/v1/"></script> -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="game.js" defer></script>
   <script src="ranking.js" defer></script>
@@ -15,7 +14,6 @@
     <header class="topbar">
       <div>
         <p class="eyebrow">CLASSIC SNAKE GAME</p>
-        <h1>Wormy<span>!</span></h1>
       </div>
       <button id="restartBtn" type="button">새 게임</button>
     </header>
@@ -41,27 +39,35 @@
     </div>
 
     <section class="game-layout">
-      <div class="game-panel">
+    <div class="game-panel">
       <section class="info-card">
-      <span class="label">HOW TO PLAY</span>
-      <h2>사과를 먹고<br>길게 자라나라!</h2>
-      <p>벽이나 자기 몸에 부딪히면 게임이 끝나요.</p>
-    </section>
+      <span class="label">플레이 규칙</span>
+      <p text>E 키를 누르면 멈출수있어요 </p>
+     </section>
         <div class="hud">
-          <span>APPLE HUNT</span>
-          <strong>SCORE <b id="score">0</b></strong>
-        </div>
-        <div class="board-wrap">
-          <canvas id="gameCanvas" width="640" height="480" aria-label="Wormy 게임 보드"></canvas>
-          <div id="overlay" class="overlay">
-            <div class="overlay-card">
-              <p class="eyebrow">READY?</p>
-              <h2 id="overlayTitle">Wormy!</h2>
-              <p id="overlayMessage">키를 누르거나 시작 버튼을 눌러 플레이하세요.</p>
-              <button id="startBtn" type="button">게임 시작</button>
+            <span>사과 사냥꾼</span>
+            <strong>점수<b id="score">0</b></strong>
+          </div>
+          <div class="board-wrap">
+            <canvas id="gameCanvas" width="640" height="480" aria-label="Wormy 게임 보드"></canvas>
+            <div id="overlay" class="overlay">
+              <div class="overlay-card">
+                <p class="eyebrow">READY?</p>
+                <h2 id="overlayTitle">Wormy!</h2>
+                <p id="overlayMessage">키를 누르거나 시작 버튼을 눌러 플레이하세요.</p>
+                <button id="startBtn" type="button">게임 시작</button>
+              </div>
             </div>
           </div>
-           <div id="gameOverScreen" style="display:none;">
+    </div>
+      <aside class="side">
+        <section class="info-card controls">
+          <span class="label">KEYBOARD</span>
+          <div class="key-row"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
+        </section>
+      </aside>
+    </section>
+     <div id="gameOverScreen" style="display:none;">
                 <h2>GAME OVER</h2>
 
                 <div id="finalScore">0점</div>
@@ -69,18 +75,8 @@
                 <div id="ranking"></div>
 
                 <button id="gameOverRestartBtn">다시 시작</button>
+                <button id="homeBtn">홈으로</button>
               </div>
-        </div>
-      </div>
-
-      <aside class="side">
-        <section class="info-card controls">
-          <span class="label">KEYBOARD</span>
-          <div class="key-row"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
-          <p>p 버튼을 누르면 잠시 멈출수 있어요</p>
-        </section>
-      </aside>
-    </section>
 
     <section class="mobile-controls" aria-label="터치 조작">
       <button data-dir="up" class="up">↑</button>

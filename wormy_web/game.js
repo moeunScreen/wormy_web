@@ -6,7 +6,7 @@
   const CELL = 20;
   const COLS = WIDTH / CELL;
   const ROWS = HEIGHT / CELL;
-  const FPS = 8;
+
   const HEAD = 0;
 
   const canvas = document.getElementById("gameCanvas");
@@ -48,6 +48,7 @@
   let animationId = null;
   let queuedDirection = null;
   let currentUserId = null;
+  let FPS = 8;
  async function login(nickname = null) {
 
     let { data: { session } } =
@@ -93,7 +94,6 @@
         }
 
         console.log("플레이어 등록:", player.nickname);
-        alert(`${player.nickname}님 환영합니다!`);
 
     } else {
         alert("게스트로 시작합니다!");
@@ -243,7 +243,7 @@ async function saveScore(score) {
   //게임오버화면
   async function showGameOver(finalScore) {
     const screen = document.getElementById("gameOverScreen");
-    screen.style.display = "grid";
+    screen.style.display = "flex";
      screen.style.visibility = "visible";
     screen.style.opacity = "1";
     screen.style.position = "absolute";
@@ -281,6 +281,7 @@ async function saveScore(score) {
         `최고 점수: ${myScore}점 / 순위: ${myPosition}위`;
 
     await loadRanking("ranking");
+  
 }
 
   function showOverlay(title, message, buttonText) {
@@ -348,7 +349,15 @@ async function saveScore(score) {
   function loop(timestamp) {
     if (!running) return;
     if (!lastStep) lastStep = timestamp;
-    if (timestamp - lastStep >= 1000 / FPS) {
+     // 사과 먹은 개수에 따른 속도 증가
+    if(score >= 40) FPS = 35;
+    else if (score >= 30) FPS = 27;
+    else if (score >= 22) FPS = 20;
+    else if (score >= 15) FPS = 15;
+    else if (score >= 8) FPS = 13;
+    else if (score >= 3) FPS = 11;
+    else FPS = 10;
+      if (timestamp - lastStep >= 1000 / FPS) {
       update();
       draw();
       lastStep = timestamp;
@@ -370,11 +379,11 @@ async function saveScore(score) {
       event.preventDefault();
       if (!running && !gameOver && !paused) startGame();
       else if(running) setDirection(map[key]);
-    } else if (key === "p") {
+    } else if (key === "e") {
         if (running) {
         running = false;
         paused = true;
-        showOverlay("Paused", "게임이 일시정지됐어요.\np키로 계속하기", "계속하기");
+        showOverlay("Paused", "게임이 일시정지됐어요.\ne키로 계속하기", "계속하기");
       } else if(paused){
         paused = false;
         running = true;
@@ -395,6 +404,9 @@ async function saveScore(score) {
     // 기존 새 게임 버튼의 이벤트 재사용
     restartbtn.click();
 };
+document.getElementById("homeBtn").addEventListener("click", () => {
+    location.href = "index.html";
+});
 
   document.getElementById("nicknameStartBtn")
     .addEventListener("click", () => {
