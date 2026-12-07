@@ -9,7 +9,12 @@
 
   const HEAD = 0;
 
+  const screen = document.getElementById("gameOverScreen");
+
   const canvas = document.getElementById("gameCanvas");
+  const gameOverScreen = document.getElementById("gameOverScreen");
+
+
   const ctx = canvas.getContext("2d");
   const scoreEl = document.getElementById("score");
   const overlay = document.getElementById("overlay");
@@ -149,7 +154,15 @@ async function saveScore(score) {
     return location;
   }
 
-  function startGame() {
+  async function startGame() {
+
+    if (gameOver) {
+        await sleep(300);
+    }
+  //document.getElementById("gameInfo").style.display = "";
+  //document.getElementById("gameHud").style.display = "";
+  //document.getElementById("gameInfoText").style.display="";
+
     const startX = Math.floor(Math.random() * (COLS - 10)) + 5;
     const startY = Math.floor(Math.random() * (ROWS - 10)) + 5;
 
@@ -167,6 +180,7 @@ async function saveScore(score) {
     lastStep = 0;
     scoreEl.textContent = score;
     overlay.classList.add("hidden");
+    gameOverScreen.style.display = "none";
 
     if (animationId !== null) cancelAnimationFrame(animationId);
     animationId = requestAnimationFrame(loop);
@@ -174,6 +188,9 @@ async function saveScore(score) {
     draw();
   }
 
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
   function setDirection(next) {
     if (!running || !DIRECTIONS[next]) return;
     const current = DIRECTIONS[direction];
@@ -230,13 +247,14 @@ async function saveScore(score) {
 
     // 기존 재시작 버튼 숨기기
     restartbtn.style.display = "none";
+    //document.getElementById("gameInfo").style.display = "none";
+    //document.getElementById("gameHud").style.display = "none";
+     // document.getElementById("gameInfoText").style.display="none";
 
     // 점수 저장
     await saveScore(score);
 
     // 새 게임 오버 화면 표시
-    console.log("showGameOver 실행!", score);
-    console.log("화면 요소:", document.getElementById("gameOverScreen"));
     await showGameOver(score);
   }
 
@@ -244,11 +262,8 @@ async function saveScore(score) {
   async function showGameOver(finalScore) {
     const screen = document.getElementById("gameOverScreen");
     screen.style.display = "flex";
-     screen.style.visibility = "visible";
+    screen.style.visibility = "visible";
     screen.style.opacity = "1";
-    screen.style.position = "absolute";
-    screen.style.zIndex = "9999";
-
       // 이번 판 점수
     document.getElementById("finalScore").textContent =
         `${finalScore}점`;
@@ -366,6 +381,8 @@ async function saveScore(score) {
   }
 
   let paused = false;
+
+  
   function handleKey(event) {
     if (!event || typeof event.key !== "string") return;
     const key = event.key.toLowerCase();
@@ -392,8 +409,21 @@ async function saveScore(score) {
           overlay.classList.add("hidden");
         animationId = requestAnimationFrame(loop);
       }
+        return;
+    }
+
+    if (key === " " || key === "spacebar") {
+        console.log("스페이스 감지");
+
+        if (gameOver) {
+            event.preventDefault();
+            startGame();
         }
-  }
+        return;
+    }
+
+
+      }
 
   document.addEventListener("keydown", handleKey);
   startBtn.addEventListener("click", startGame);
@@ -403,7 +433,7 @@ async function saveScore(score) {
 
     // 기존 새 게임 버튼의 이벤트 재사용
     restartbtn.click();
-};
+    };
 document.getElementById("homeBtn").addEventListener("click", () => {
     location.href = "index.html";
 });
