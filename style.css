@@ -100,8 +100,9 @@ h1 span { color: #54d56e; }
 /* 점수판 */
 .hud {
   display: flex;
-  justify-content: space-between;
+  justify-content:  flex-end;
   align-items: center;
+  gap: 12px;
   width: 100%;
   box-sizing: border-box;
   padding: 11px 15px;
@@ -110,16 +111,24 @@ h1 span { color: #54d56e; }
   border-radius: 12px 12px 0 0;
   background: #17231a;
   color: #85a58b;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: .16em;
-    margin-top: 12px;
+  margin-top: 12px;
+}
+.hud span{
+  margin-right : auto;
+  margin-left: 4px;
+  text-align: left;
+  letter-spacing: .16em;
 }
 
 .hud strong {
   color: #d8e8d8;
   letter-spacing: .08em;
-  margin-left: -10px;
+  flex: 0 0 auto;
+  margin-right: 4px;
+  
 }
 
 .hud b {
@@ -540,7 +549,7 @@ footer { margin-top: 20px;   padding-bottom: 10px; color: #607765; text-align: c
     display: flex;
   }
    .key-row {
-    gap: 12px;
+    gap: 6px;
   }
 
   .key-row kbd {
@@ -550,13 +559,27 @@ footer { margin-top: 20px;   padding-bottom: 10px; color: #607765; text-align: c
   }
 
 
-  .hud {
-    font-size: 16px;
-  }
+.hud {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
 
-  .hud b {
-    font-size: 20px;
-  }
+  gap: 10px;
+  padding-right: 12px;
+  box-sizing: border-box;
+}
+
+.hud span,
+.hud strong {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.hud b {
+  font-size: 16px;
+  margin: 0;
+  padding: 0;
+}
 
   #finalScore {
     font-size: 38px;

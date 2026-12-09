@@ -47,6 +47,8 @@
   };
 
   let worm, direction, apple, score;
+  let worm_state;
+  let ghost = {exist:false,x:13,y:5};
   let running = false;
   let gameOver = false;
   let lastStep = 0;
@@ -150,10 +152,27 @@ async function saveScore(score) {
     let location;
     do {
       location = randomLocation();
+      if(score > 30){
+        if(location.y===0||location.y===ROWS-1||location.x===0||location.x===COLS-1){
+          location = randomLocation();
+        }
+      }
     } while (worm.some(segment => segment.x === location.x && segment.y === location.y));
     return location;
   }
 
+  function placeGhost(){
+    let x;
+    let y;
+    do{
+      x = Math.floor(Math.random()*COLS);
+      y = Math.floor(Math.random()*ROWS);
+    } while(worm.some(segment => segment.x === x && segment.y === y));
+    return {exist:true,x:x,y:y} 
+  }
+
+
+  //게임스타트
   async function startGame() {
 
     if (gameOver) {
@@ -171,6 +190,7 @@ async function saveScore(score) {
       { x: startX - 1, y: startY },
       { x: startX - 2, y: startY }
     ];
+    worm_state = [{ghost : true}];
     direction = "right";
     queuedDirection = null;
     score = 0;
@@ -218,10 +238,22 @@ async function saveScore(score) {
 
     const eating = newHead.x === apple.x && newHead.y === apple.y;
     // 사과를 먹지 않는 경우 꼬리가 이동하므로 마지막 칸은 충돌 검사에서 제외합니다.
+    const ghost_eating = ghost.exist && newHead.x === ghost.x && newHead.y === ghost.y;
+      if(ghost_eating){
+      worm_state.ghost = true;
+      document.getElementById("ghost").textContent = ":👻";
+      ghost.exist = false;
+    }
+
     const bodyToCheck = eating ? worm : worm.slice(0, -1);
     if (bodyToCheck.some(segment => segment.x === newHead.x && segment.y === newHead.y)) {
-      endGame();
-      return;
+      if (worm_state.ghost) {
+        worm_state.ghost = false;
+        document.getElementById("ghost").textContent = ":없음";
+      }else{
+        endGame();
+        return;
+      }
     }
 
     worm.unshift(newHead);
@@ -229,6 +261,13 @@ async function saveScore(score) {
       score = worm.length - 3;
       scoreEl.textContent = score;
       apple = placeApple();
+
+      //사과를 먹을때마다 10% 확률로 유령 생성
+      if(!ghost.exist && !worm_state.ghost){
+        if(Math.random()<0.1){
+          ghost = placeGhost();
+        }
+      }
     } else {
       worm.pop();
     }
@@ -353,11 +392,27 @@ async function saveScore(score) {
     ctx.fillRect(apple.x * CELL + 4, apple.y * CELL + 4, 5, 5);
   }
 
+function drawGhost() {
+  const x = ghost.x * CELL;
+  const y = ghost.y * CELL;
+
+  // 유령 몸통
+  ctx.fillStyle = "#e8e8ff";
+  ctx.fillRect(x + 1, y + 1, CELL - 2, CELL - 2);
+
+  // 눈
+  ctx.fillStyle = "#33334d";
+  ctx.fillRect(x + 5, y + 7, 3, 4);
+  ctx.fillRect(x + 12, y + 7, 3, 4);
+}
+
+
   function draw() {
     ctx.fillStyle = COLORS.black;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     drawGrid();
     if (apple) drawApple();
+    if (ghost.exist) drawGhost();
     if (worm) drawWorm();
   }
 
@@ -365,12 +420,10 @@ async function saveScore(score) {
     if (!running) return;
     if (!lastStep) lastStep = timestamp;
      // 사과 먹은 개수에 따른 속도 증가
-    if(score >= 40) FPS = 35;
-    else if (score >= 30) FPS = 27;
-    else if (score >= 22) FPS = 20;
-    else if (score >= 15) FPS = 15;
-    else if (score >= 8) FPS = 13;
-    else if (score >= 3) FPS = 11;
+    if(score >= 40) FPS = 25;
+    else if (score >= 30) FPS = 17;
+    else if (score >= 20) FPS = 13;
+    else if (score >= 8) FPS = 11;
     else FPS = 10;
       if (timestamp - lastStep >= 1000 / FPS) {
       update();
@@ -468,5 +521,6 @@ document.getElementById("homeBtn").addEventListener("click", () => {
   // 초기 화면
   worm = [];
   apple = { x: 15, y: 10 };
+  ghost = { exist:false,x:999,y:999};
   draw();
 })();
